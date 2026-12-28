@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Çalışanlar için çevrim içi, sadece görüntüleme modunda vardiya, izin ve takvim takip ekranı." />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Çalışan Takip" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M10 44L14 20L25 31L32 14L39 31L50 20L54 44H10Z' fill='%2338bdf8' stroke='%23bae6fd' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='10' y='46' width='44' height='6' rx='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <title>Çalışan Bilgi Ekranı — Sadece Görüntüleme</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Temel tipografi ve kaydırma ayarları */
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e5e7eb;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Özel kaydırma çubuğu */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
+
+    /* Sekme görünürlüğü ve geçiş animasyonu */
+    .app-panel { display: none; }
+    #appMain[data-active-tab="calendar"] #panelCalendar,
+    #appMain[data-active-tab="employees"] #panelEmployees,
+    #appMain[data-active-tab="table"] #panelTable,
+    #appMain[data-active-tab="summary"] #panelSummary {
+      display: flex;
+      animation: panelFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Geniş ekran çift panel görünümü */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 680px) {
+      #appMain[data-active-tab="calendar"],
+      #appMain[data-active-tab="employees"] {
+        display: grid;
+        grid-template-columns: minmax(310px, 38%) 1fr;
+        gap: 1rem;
+      }
+      #appMain[data-active-tab="calendar"] #panelCalendar,
+      #appMain[data-active-tab="calendar"] #panelEmployees,
+      #appMain[data-active-tab="employees"] #panelCalendar,
+      #appMain[data-active-tab="employees"] #panelEmployees {
+        display: flex;
+        animation: panelFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #bottomNav { display: none !important; }
+    }
+
+    .tab-btn {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+    .tab-btn:active { transform: scale(0.95); }
+    .tab-btn[data-active="true"] {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.14));
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .emp-card {
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .emp-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- ==================== ÜST BAR (SADECE OKUMA) ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center">
+          <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-bold text-sky-300 leading-tight">Çalışan Takip Ekranı</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300">
+              🔒 Sadece Görüntüleme
+            </span>
+          </div>
+          <div id="lastUpdateText" class="text-[11px] text-slate-400 leading-tight">Güncel veriler yükleniyor...</div>
+        </div>
+      </div>
+
+      <nav class="hidden sm:flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="calendar" data-active="true" onclick="switchTab('calendar')">Takvim</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="employees" data-active="false" onclick="switchTab('employees')">Çalışanlar</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="table" data-active="false" onclick="switchTab('table')">Tablo</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="summary" data-active="false" onclick="switchTab('summary')">Özet</button>
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <span id="statusBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold">
+          ● Çevrim İçi
+        </span>
+        <button type="button" onclick="fetchOnlineData(true)" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition active:scale-95 flex items-center gap-1.5" title="Patronun son güncellemelerini çek">
+          <svg id="refreshIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Yenile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BİLGİLENDİRME BANDI ==================== -->
+  <div id="infoBanner" class="hidden max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-3">
+    <div id="infoBannerContent" class="p-3 rounded-xl border text-xs flex items-center justify-between gap-2"></div>
+  </div>
+
+  <!-- ==================== ANA İÇERİK ==================== -->
+  <main id="appMain" data-active-tab="calendar" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 pb-24 sm:pb-6 flex flex-col gap-4">
+
+    <!-- PANEL 1: DİKEY TAKVİM (SADECE OKUMA) -->
+    <section id="panelCalendar" class="app-panel flex-col bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden min-h-[70vh] max-h-[calc(100vh-120px)]">
+      <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Ortak Takvim</h2>
+          <p class="text-[11px] text-slate-400">Hafta sonu (mor) • Resmi/Dini Tatil (kırmızı)</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="calMonthSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400"></select>
+          <select id="calYearSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400"></select>
+          <button type="button" onclick="goToToday()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-sky-300 transition">Bugün</button>
+        </div>
+      </div>
+      <div id="calendarList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
+    </section>
+
+    <!-- PANEL 2: ÇALIŞANLAR (SADECE OKUMA) -->
+    <section id="panelEmployees" class="app-panel flex-col bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden min-h-[70vh] max-h-[calc(100vh-120px)]">
+      <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Çalışan Durumları (A–Z)</h2>
+          <p class="text-[11px] text-slate-400">Patron tarafından yayınlanan güncel bilgiler</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="empSearchInput" type="text" oninput="renderEmployees()" placeholder="İsim ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 w-36 sm:w-44" />
+          <select id="empStatusFilter" onchange="renderEmployees()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
+            <option value="all">Tümü</option>
+            <option value="Aktif">Aktif</option>
+            <option value="İzinde">İzinde</option>
+            <option value="Raporlu">Raporlu</option>
+            <option value="Vardiya Dışı">Vardiya Dışı</option>
+          </select>
+        </div>
+      </div>
+      <div id="employeesList" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-2 gap-3 content-start"></div>
+    </section>
+
+    <!-- PANEL 3: TABLO (SADECE OKUMA) -->
+    <section id="panelTable" class="app-panel flex-col bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden w-full">
+      <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Özet Tablo</h2>
+          <p class="text-[11px] text-slate-400">Sıralamak için sütun başlıklarına dokunun</p>
+        </div>
+        <input id="tableSearchInput" type="text" oninput="renderTable()" placeholder="Tabloda ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 w-40 sm:w-52" />
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[700px]">
+          <thead>
+            <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-4 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('name')">Çalışan ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('status')">Durum ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('daysWorked')">Çalışılan Gün ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('hoursWorked')">Toplam Saat ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('leaveUsed')">Kullanılan İzin ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('leaveRemaining')">Kalan İzin ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-sky-300" onclick="sortTableBy('sickDays')">Raporlu ⇅</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+
+      <div class="p-3 sm:p-4 border-t border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-200">Tüm Etkinlik &amp; Vardiya Kayıtları</h3>
+        <select id="detailFilterSelect" onchange="renderTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-sky-400">
+          <option value="all">Tüm Türler</option>
+          <option value="work">Çalışma / Vardiya</option>
+          <option value="leave">İzin</option>
+          <option value="sick">Rapor</option>
+          <option value="event">Genel Etkinlik</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="bg-slate-950/60 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="px-4 py-2.5">Tarih</th>
+              <th class="px-3 py-2.5">Başlık</th>
+              <th class="px-3 py-2.5">Tür</th>
+              <th class="px-3 py-2.5">Saat</th>
+              <th class="px-3 py-2.5">Atanan Çalışanlar</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 4: GENEL ÖZET -->
+    <section id="panelSummary" class="app-panel flex-col gap-4 w-full">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="summaryStatsGrid"></div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-sm sm:text-base font-bold text-white mb-3">Ekip Özet Listesi</h2>
+        <div id="summaryProgressList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBİL ALT SEKME ÇUBUĞU ==================== -->
+  <nav id="bottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-4 gap-1 p-1.5">
+    <button type="button" class="tab-btn py-2 rounded-xl text-[11px] font-semibold border border-transparent text-slate-400" data-tab="calendar" data-active="true" onclick="switchTab('calendar')">Takvim</button>
+    <button type="button" class="tab-btn py-2 rounded-xl text-[11px] font-semibold border border-transparent text-slate-400" data-tab="employees" data-active="false" onclick="switchTab('employees')">Çalışanlar</button>
+    <button type="button" class="tab-btn py-2 rounded-xl text-[11px] font-semibold border border-transparent text-slate-400" data-tab="table" data-active="false" onclick="switchTab('table')">Tablo</button>
+    <button type="button" class="tab-btn py-2 rounded-xl text-[11px] font-semibold border border-transparent text-slate-400" data-tab="summary" data-active="false" onclick="switchTab('summary')">Özet</button>
+  </nav>
+
+  <!-- ==================== TOAST BİLDİRİMİ ==================== -->
+  <div id="toastBox" class="fixed bottom-20 sm:bottom-5 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/40 text-xs font-semibold text-sky-200 shadow-xl"></div>
+
+  <script>
+    const DATA_URL = './data.json';
+    const CACHE_KEY = 'calisan_takip_son_veri_v1';
+
+    const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+    const HOLIDAYS_TR = {
+      '2026-01-01': 'Yılbaşı',
+      '2026-03-19': 'Ramazan Bayramı Arifesi',
+      '2026-03-20': 'Ramazan Bayramı 1. Gün',
+      '2026-03-21': 'Ramazan Bayramı 2. Gün',
+      '2026-03-22': 'Ramazan Bayramı 3. Gün',
+      '2026-04-23': 'Ulusal Egemenlik ve Çocuk Bayramı',
+      '2026-05-01': 'Emek ve Dayanışma Günü',
+      '2026-05-19': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı',
+      '2026-05-26': 'Kurban Bayramı Arifesi',
+      '2026-05-27': 'Kurban Bayramı 1. Gün',
+      '2026-05-28': 'Kurban Bayramı 2. Gün',
+      '2026-05-29': 'Kurban Bayramı 3. Gün',
+      '2026-05-30': 'Kurban Bayramı 4. Gün',
+      '2026-07-15': 'Demokrasi ve Millî Birlik Günü',
+      '2026-08-30': 'Zafer Bayramı',
+      '2026-10-29': 'Cumhuriyet Bayramı',
+      '2027-01-01': 'Yılbaşı',
+      '2027-03-08': 'Ramazan Bayramı Arifesi',
+      '2027-03-09': 'Ramazan Bayramı 1. Gün',
+      '2027-03-10': 'Ramazan Bayramı 2. Gün',
+      '2027-03-11': 'Ramazan Bayramı 3. Gün',
+      '2027-04-23': 'Ulusal Egemenlik ve Çocuk Bayramı',
+      '2027-05-01': 'Emek ve Dayanışma Günü',
+      '2027-05-15': 'Kurban Bayramı Arifesi',
+      '2027-05-16': 'Kurban Bayramı 1. Gün',
+      '2027-05-17': 'Kurban Bayramı 2. Gün',
+      '2027-05-18': 'Kurban Bayramı 3. Gün',
+      '2027-05-19': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı / Kurban Bayramı 4. Gün',
+      '2027-07-15': 'Demokrasi ve Millî Birlik Günü',
+      '2027-08-30': 'Zafer Bayramı',
+      '2027-10-29': 'Cumhuriyet Bayramı'
+    };
+
+    const EVENT_TYPE_LABELS = {
+      work: 'Çalışma / Vardiya',
+      leave: 'İzin',
+      sick: 'Rapor',
+      event: 'Genel Etkinlik'
+    };
+
+    const now = new Date();
+    let currentYear = now.getFullYear();
+    let currentMonth = now.getMonth();
+    let tableSort = { key: 'name', dir: 'asc' };
+
+    let state = {
+      employees: [],
+      events: [],
+      updatedAt: null
+    };
+
+    // ==================== YARDIMCI FONKSİYONLAR ====================
+    function formatDate(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function getTodayStr() {
+      const t = new Date();
+      return formatDate(t.getFullYear(), t.getMonth(), t.getDate());
+    }
+
+    function sortEmployeesAlpha() {
+      state.employees.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function switchTab(tabName) {
+      const main = document.getElementById('appMain');
+      if (main) main.setAttribute('data-active-tab', tabName);
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('data-active', btn.dataset.tab === tabName ? 'true' : 'false');
+      });
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('infoBanner');
+      const content = document.getElementById('infoBannerContent');
+      if (!banner || !content) return;
+      const styles = {
+        info: 'bg-sky-500/10 border-sky-500/35 text-sky-200',
+        warn: 'bg-amber-500/10 border-amber-500/35 text-amber-200',
+        error: 'bg-rose-500/10 border-rose-500/35 text-rose-200'
+      };
+      content.className = `p-3 rounded-xl border text-xs flex items-center justify-between gap-2 ${styles[type] || styles.info}`;
+      content.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="hideBanner()" class="text-slate-300 hover:text-white font-bold px-1">&times;</button>`;
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('infoBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // ==================== VERİ ÇEKME (#veri= LİNKİ -> data.json -> ÖNBELLEK) ====================
+    function applyDataToState(parsed) {
+      state.employees = Array.isArray(parsed.employees) ? parsed.employees : [];
+      state.events = Array.isArray(parsed.events) ? parsed.events : [];
+      state.updatedAt = parsed.updatedAt || null;
+      sortEmployeesAlpha();
+    }
+
+    function readDataFromUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.includes('veri=')) return null;
+        const encoded = hash.split('veri=')[1].split('&')[0];
+        if (!encoded) return null;
+        const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(encoded))));
+        return JSON.parse(jsonStr);
+      } catch (err) {
+        console.error('Link verisi okunamadı:', err);
+        return null;
+      }
+    }
+
+    function saveCache(parsed) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (err) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function setBadgeStatus(mode, text) {
+      const badge = document.getElementById('statusBadge');
+      if (!badge) return;
+      const styles = {
+        online: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
+        loading: 'bg-sky-500/15 border-sky-500/35 text-sky-300',
+        cache: 'bg-amber-500/15 border-amber-500/35 text-amber-300',
+        waiting: 'bg-slate-800 border-slate-700 text-slate-300'
+      };
+      badge.className = `px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold ${styles[mode] || styles.waiting}`;
+      badge.textContent = text;
+    }
+
+    async function fetchOnlineData(isManual = false) {
+      const lastText = document.getElementById('lastUpdateText');
+      const icon = document.getElementById('refreshIcon');
+
+      if (icon) icon.classList.add('animate-spin');
+      setBadgeStatus('loading', '↻ Kontrol ediliyor...');
+
+      // 1) Patronun WhatsApp'tan attığı tek tık paylaşım linki (#veri=...)
+      const hashData = readDataFromUrlHash();
+      if (hashData && Array.isArray(hashData.employees)) {
+        applyDataToState(hashData);
+        saveCache(hashData);
+        hideBanner();
+        setBadgeStatus('online', '● Linkten Yüklendi');
+        if (lastText) {
+          lastText.textContent = state.updatedAt
+            ? `Son patron güncellemesi: ${state.updatedAt}`
+            : 'Patronun paylaştığı güncel liste (Sadece Okuma)';
+        }
+        renderAll();
+        if (icon) icon.classList.remove('animate-spin');
+        if (isManual) showToast('Paylaşım linkindeki güncel bilgiler yüklendi.');
+        return;
+      }
+
+      // 2) GitHub üzerindeki data.json dosyası
+      try {
+        const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = await res.json();
+        applyDataToState(parsed);
+        saveCache(parsed);
+
+        hideBanner();
+        setBadgeStatus('online', '● Çevrim İçi');
+        const timeNow = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        if (lastText) {
+          lastText.textContent = state.updatedAt
+            ? `Son patron güncellemesi: ${state.updatedAt}`
+            : `Son kontrol: bugün ${timeNow} (Sadece Okuma)`;
+        }
+
+        renderAll();
+        if (isManual) showToast('En güncel bilgiler yüklendi.');
+      } catch (err) {
+        // 3) Son kayıtlı önbellek
+        const cached = loadCache();
+        if (cached && Array.isArray(cached.employees)) {
+          applyDataToState(cached);
+          setBadgeStatus('cache', '● Kayıtlı Liste');
+          if (lastText) {
+            lastText.textContent = state.updatedAt
+              ? `Son kayıtlı veri: ${state.updatedAt}`
+              : 'Son yüklenen liste gösteriliyor (Sadece Okuma)';
+          }
+          showBanner('Çevrim içi "data.json" dosyasına ulaşılamadı; son yüklenen liste gösteriliyor.', 'info');
+        } else {
+          setBadgeStatus('waiting', '● Veri Bekleniyor');
+          if (lastText) lastText.textContent = 'Patronun paylaşacağı güncel link bekleniyor';
+          showBanner('Henüz veri yüklenmedi. Patronun gönderdiği paylaşım linkiyle açın veya "data.json" dosyasının aynı klasörde olduğundan emin olun.', 'info');
+        }
+        renderAll();
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    window.addEventListener('hashchange', () => fetchOnlineData(true));
+
+    // ==================== İSTATİSTİK HESAPLAMA ====================
+    function getEmployeeStats(emp) {
+      const related = state.events.filter(ev => Array.isArray(ev.employeeIds) && ev.employeeIds.includes(emp.id));
+      let hoursWorked = Number(emp.manualHours || 0);
+      let daysWorked = Number(emp.manualDays || 0);
+      let leaveUsed = Number(emp.manualLeave || 0);
+      let sickDays = Number(emp.manualSick || 0);
+
+      related.forEach(ev => {
+        if (ev.type === 'work') {
+          hoursWorked += Number(ev.hours || 0);
+          daysWorked += 1;
+        } else if (ev.type === 'leave') {
+          leaveUsed += 1;
+        } else if (ev.type === 'sick') {
+          sickDays += 1;
+        }
+      });
+
+      const allowance = Number(emp.leaveAllowance || 14);
+      const leaveRemaining = Math.max(0, allowance - leaveUsed);
+      return { hoursWorked, daysWorked, leaveUsed, leaveAllowance: allowance, leaveRemaining, sickDays };
+    }
+
+    // ==================== TAKVİM RENDER ====================
+    function initCalendarControls() {
+      const monthSel = document.getElementById('calMonthSelect');
+      const yearSel = document.getElementById('calYearSelect');
+      monthSel.innerHTML = MONTHS_TR.map((m, i) => `<option value="${i}" ${i === currentMonth ? 'selected' : ''}>${m}</option>`).join('');
+      const years = [2025, 2026, 2027, 2028];
+      yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function changeCalendarMonth() {
+      currentMonth = Number(document.getElementById('calMonthSelect').value);
+      currentYear = Number(document.getElementById('calYearSelect').value);
+      renderCalendar();
+    }
+
+    function goToToday() {
+      const t = new Date();
+      currentYear = t.getFullYear();
+      currentMonth = t.getMonth();
+      initCalendarControls();
+      renderCalendar();
+      const todayEl = document.getElementById(`day-${getTodayStr()}`);
+      if (todayEl) todayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('calendarList');
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayStr = getTodayStr();
+      let html = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = formatDate(currentYear, currentMonth, d);
+        const dt = new Date(currentYear, currentMonth, d);
+        const dayOfWeek = dt.getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const holidayName = HOLIDAYS_TR[dateStr] || null;
+        const isToday = dateStr === todayStr;
+        const dayEvents = state.events.filter(ev => ev.date === dateStr);
+
+        let cardClass = 'bg-slate-950/60 border-slate-800/90';
+        if (holidayName) cardClass = 'bg-rose-950/40 border-rose-500/45';
+        else if (isWeekend) cardClass = 'bg-indigo-950/35 border-indigo-500/35';
+        if (isToday) cardClass += ' ring-1 ring-sky-400/70';
+
+        const eventsHtml = dayEvents.map(ev => {
+          const badgeColor = ev.type === 'leave'
+            ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+            : ev.type === 'sick'
+              ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+              : ev.type === 'work'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                : 'bg-sky-500/20 text-sky-300 border-sky-500/30';
+
+          const empNames = (ev.employeeIds || [])
+            .map(id => state.employees.find(e => e.id === id)?.name)
+            .filter(Boolean)
+            .join(', ');
+
+          return `
+            <div class="mt-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'}</span>
+                <span class="text-xs font-semibold text-slate-100">${escapeHtml(ev.title)}</span>
+                ${ev.type === 'work' && ev.hours ? `<span class="text-[10px] text-emerald-300">${ev.hours}s</span>` : ''}
+              </div>
+              ${empNames ? `<div class="text-[10px] text-slate-400 mt-0.5">Kişiler: ${escapeHtml(empNames)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div id="day-${dateStr}" class="rounded-xl border p-2.5 ${cardClass}">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${holidayName ? 'bg-rose-500/25 text-rose-200' : isWeekend ? 'bg-indigo-500/25 text-indigo-200' : 'bg-slate-800 text-slate-100'}">${d}</div>
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="text-xs font-semibold text-slate-100">${DAYS_TR[dayOfWeek]}</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9px] font-bold">BUGÜN</span>' : ''}
+                ${holidayName ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 text-[9px] font-semibold truncate">${escapeHtml(holidayName)}</span>` : ''}
+                ${!holidayName && isWeekend ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-semibold">Hafta Sonu</span>' : ''}
+              </div>
+            </div>
+            ${eventsHtml}
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ==================== ÇALIŞANLAR RENDER (SADECE OKUMA) ====================
+    function renderEmployees() {
+      const container = document.getElementById('employeesList');
+      const query = (document.getElementById('empSearchInput').value || '').trim().toLocaleLowerCase('tr');
+      const statusFilter = document.getElementById('empStatusFilter').value;
+
+      const filtered = state.employees.filter(emp => {
+        const matchName = (emp.name || '').toLocaleLowerCase('tr').includes(query) || (emp.role || '').toLocaleLowerCase('tr').includes(query);
+        const matchStatus = statusFilter === 'all' || emp.status === statusFilter;
+        return matchName && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center py-12 text-center border border-dashed border-slate-700 rounded-2xl bg-slate-950/40">
+            <p class="text-sm font-semibold text-slate-300">${query ? 'Aramanızla eşleşen çalışan bulunamadı' : 'Henüz yayınlanmış çalışan bilgisi yok'}</p>
+            <p class="text-xs text-slate-500 mt-1">Patron güncelleme paylaştığında burada otomatik görünür.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeStyles = {
+        'Aktif': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        'İzinde': 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        'Raporlu': 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+        'Vardiya Dışı': 'bg-slate-800 text-slate-300 border-slate-700'
+      };
+
+      container.innerHTML = filtered.map(emp => {
+        const st = getEmployeeStats(emp);
+        const badgeStyle = statusBadgeStyles[emp.status] || statusBadgeStyles['Vardiya Dışı'];
+        return `
+          <article class="emp-card bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white truncate">${escapeHtml(emp.name)}</h3>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(emp.role || 'Çalışan')}</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${badgeStyle}">
+                ${escapeHtml(emp.status || 'Belirtilmedi')}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="rounded-xl bg-slate-900 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400">Çalışılan</div>
+                <div class="text-xs font-bold text-emerald-300">${st.daysWorked}g / ${st.hoursWorked}s</div>
+              </div>
+              <div class="rounded-xl bg-slate-900 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400">İzin</div>
+                <div class="text-xs font-bold text-amber-300">${st.leaveUsed} gün</div>
+              </div>
+              <div class="rounded-xl bg-slate-900 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400">Kalan İzin</div>
+                <div class="text-xs font-bold text-sky-300">${st.leaveRemaining} gün</div>
+              </div>
+              <div class="rounded-xl bg-slate-900 border border-slate-800 p-2">
+                <div class="text-[10px] text-slate-400">Raporlu</div>
+                <div class="text-xs font-bold text-rose-300">${st.sickDays} gün</div>
+              </div>
+            </div>
+
+            ${emp.note ? `
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+                <span class="text-sky-300 font-semibold">Not:</span> ${escapeHtml(emp.note)}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== TABLO RENDER (SADECE OKUMA) ====================
+    function sortTableBy(key) {
+      if (tableSort.key === key) {
+        tableSort.dir = tableSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        tableSort = { key, dir: 'asc' };
+      }
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      const query = (document.getElementById('tableSearchInput').value || '').toLocaleLowerCase('tr');
+
+      let rows = state.employees.map(emp => ({ emp, st: getEmployeeStats(emp) }));
+      rows = rows.filter(r => (r.emp.name || '').toLocaleLowerCase('tr').includes(query) || (r.emp.role || '').toLocaleLowerCase('tr').includes(query));
+
+      rows.sort((a, b) => {
+        const dir = tableSort.dir === 'asc' ? 1 : -1;
+        switch (tableSort.key) {
+          case 'name': return (a.emp.name || '').localeCompare(b.emp.name || '', 'tr') * dir;
+          case 'status': return (a.emp.status || '').localeCompare(b.emp.status || '', 'tr') * dir;
+          case 'daysWorked': return (a.st.daysWorked - b.st.daysWorked) * dir;
+          case 'hoursWorked': return (a.st.hoursWorked - b.st.hoursWorked) * dir;
+          case 'leaveUsed': return (a.st.leaveUsed - b.st.leaveUsed) * dir;
+          case 'leaveRemaining': return (a.st.leaveRemaining - b.st.leaveRemaining) * dir;
+          case 'sickDays': return (a.st.sickDays - b.st.sickDays) * dir;
+          default: return 0;
+        }
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Gösterilecek çalışan kaydı yok.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(({ emp, st }) => `
+          <tr class="hover:bg-slate-800/35 transition">
+            <td class="px-4 py-2.5 font-semibold text-white">${escapeHtml(emp.name)}<div class="text-[10px] text-slate-400 font-normal">${escapeHtml(emp.role || '')}</div></td>
+            <td class="px-3 py-2.5 text-sky-300 font-medium">${escapeHtml(emp.status)}</td>
+            <td class="px-3 py-2.5 text-slate-200">${st.daysWorked} gün</td>
+            <td class="px-3 py-2.5 font-semibold text-emerald-300">${st.hoursWorked} s</td>
+            <td class="px-3 py-2.5 text-amber-300">${st.leaveUsed} gün</td>
+            <td class="px-3 py-2.5 text-sky-300">${st.leaveRemaining} gün</td>
+            <td class="px-3 py-2.5 text-rose-300">${st.sickDays} gün</td>
+          </tr>
+        `).join('');
+      }
+
+      const filterType = document.getElementById('detailFilterSelect').value;
+      const dBody = document.getElementById('detailTableBody');
+      const eventsFiltered = state.events
+        .filter(ev => filterType === 'all' || ev.type === filterType)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (eventsFiltered.length === 0) {
+        dBody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Kayıtlı etkinlik yok.</td></tr>';
+      } else {
+        dBody.innerHTML = eventsFiltered.map(ev => {
+          const names = (ev.employeeIds || [])
+            .map(id => state.employees.find(e => e.id === id)?.name)
+            .filter(Boolean)
+            .join(', ') || '—';
+          return `
+            <tr class="hover:bg-slate-800/35 transition">
+              <td class="px-4 py-2 text-slate-300 whitespace-nowrap">${escapeHtml(ev.date)}</td>
+              <td class="px-3 py-2 font-medium text-white">${escapeHtml(ev.title)}</td>
+              <td class="px-3 py-2 text-sky-300">${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'}</td>
+              <td class="px-3 py-2 text-emerald-300">${ev.type === 'work' ? `${ev.hours || 0} s` : '—'}</td>
+              <td class="px-3 py-2 text-slate-400">${escapeHtml(names)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== ÖZET RENDER ====================
+    function renderSummary() {
+      const totalEmp = state.employees.length;
+      let totalHours = 0;
+      let totalLeave = 0;
+      let totalSick = 0;
+
+      const listHtml = state.employees.map(emp => {
+        const st = getEmployeeStats(emp);
+        totalHours += st.hoursWorked;
+        totalLeave += st.leaveUsed;
+        totalSick += st.sickDays;
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-white truncate">${escapeHtml(emp.name)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-sky-300">${escapeHtml(emp.status)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+              <span class="text-emerald-300 font-semibold">${st.daysWorked}g / ${st.hoursWorked}s</span>
+              <span class="text-amber-300">İzin: ${st.leaveUsed}g</span>
+              <span class="text-sky-300">Kalan: ${st.leaveRemaining}g</span>
+              <span class="text-rose-300">Rapor: ${st.sickDays}g</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('summaryStatsGrid').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-xs text-slate-400">Toplam Çalışan</div>
+          <div class="text-2xl font-extrabold text-sky-300 mt-1">${totalEmp}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-xs text-slate-400">Toplam Çalışma</div>
+          <div class="text-2xl font-extrabold text-emerald-300 mt-1">${totalHours} s</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-xs text-slate-400">Kullanılan İzin</div>
+          <div class="text-2xl font-extrabold text-amber-300 mt-1">${totalLeave} gün</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-xs text-slate-400">Raporlu Gün</div>
+          <div class="text-2xl font-extrabold text-rose-300 mt-1">${totalSick} gün</div>
+        </div>
+      `;
+
+      document.getElementById('summaryProgressList').innerHTML = listHtml || '<p class="text-xs text-slate-500">Henüz yayınlanmış çalışan bilgisi yok.</p>';
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderEmployees();
+      renderTable();
+      renderSummary();
+    }
+
+    // ==================== BAŞLATMA ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initCalendarControls();
+      renderAll();
+      fetchOnlineData(false);
+    });
+  </script>
+</body>
+</html>
