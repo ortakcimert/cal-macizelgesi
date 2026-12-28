@@ -11,12 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="Selam Patron" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M10 44L14 20L25 31L32 14L39 31L50 20L54 44H10Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='10' y='46' width='44' height='6' rx='3' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <title>Selam Patron — Çalışan &amp; Takvim Takip</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
+    /* Temel tipografi ve kaydırma düzeni */
     html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #0b1120;
@@ -26,65 +29,14 @@
       scroll-behavior: smooth;
     }
 
-    /* ==================== AKICI AÇILIŞ & GEÇİŞ ANİMASYONLARI ==================== */
-    @keyframes crownGlow {
-      0% { transform: scale(0.72) translateY(12px); opacity: 0; filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0)); }
-      65% { transform: scale(1.05) translateY(-2px); opacity: 1; filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.75)); }
-      100% { transform: scale(1) translateY(0); opacity: 1; filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.55)); }
-    }
-    @keyframes textReveal {
-      0% { opacity: 0; transform: translateY(12px) scale(0.96); letter-spacing: -0.02em; }
-      100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: -0.025em; }
-    }
-    @keyframes shimmer {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(120%); }
-    }
-    @keyframes splashAutoHide {
-      0%, 82% { opacity: 1; visibility: visible; pointer-events: auto; }
-      100% { opacity: 0; visibility: hidden; pointer-events: none; }
-    }
+    /* Akıcı panel ve pencere geçiş animasyonları */
     @keyframes panelFadeIn {
       from { opacity: 0; transform: translateY(10px) scale(0.992); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes modalPop {
-      from { opacity: 0; transform: translateY(14px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    #splashScreen {
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.45s ease;
-      /* JavaScript gecikse bile en geç 2.4 sn içinde otomatik gizlenir */
-      animation: splashAutoHide 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .animate-crown {
-      animation: crownGlow 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .animate-splash-text {
-      animation: textReveal 0.48s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .splash-hide {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      transform: scale(1.04) !important;
-      filter: blur(6px) !important;
-      animation: none !important;
-    }
-    .shimmer-line {
-      position: relative;
-      overflow: hidden;
-    }
-    .shimmer-line::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.9), transparent);
-      animation: shimmer 0.85s ease-in-out infinite;
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     /* Özel kaydırma çubuğu */
@@ -93,14 +45,14 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.65); }
 
-    /* Sekme görünürlük + yumuşak giriş animasyonu */
+    /* Sekme görünürlük kuralları */
     .app-panel { display: none; }
     #appMain[data-active-tab="calendar"] #panelCalendar,
     #appMain[data-active-tab="employees"] #panelEmployees,
     #appMain[data-active-tab="table"] #panelTable,
     #appMain[data-active-tab="summary"] #panelSummary {
       display: flex;
-      animation: panelFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: panelFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* Geniş ekran / yan tutuş çift panel desteği */
@@ -116,37 +68,24 @@
       #appMain[data-active-tab="employees"] #panelCalendar,
       #appMain[data-active-tab="employees"] #panelEmployees {
         display: flex;
-        animation: panelFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: panelFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       #bottomNav { display: none !important; }
     }
 
-    /* Aktif sekme vurgusu ve akıcı geçiş */
+    /* Aktif sekme ve etkileşim geçişleri */
     .tab-btn {
-      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.15s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
     .tab-btn:active { transform: scale(0.95); }
     .tab-btn[data-active="true"] {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
       color: #fbbf24;
       border-color: rgba(245, 158, 11, 0.5);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.12);
     }
 
-    /* Modal ve kart mikro etkileşimleri */
     .modal-card {
-      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .emp-card {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .emp-card:hover {
-      border-color: rgba(245, 158, 11, 0.35);
-      box-shadow: 0 8px 24px -12px rgba(245, 158, 11, 0.22);
-      transform: translateY(-1px);
-    }
-    .toast-anim {
-      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* Yazdırma / PDF için yalnızca rapor modalını göster */
@@ -174,35 +113,12 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-  <!-- ==================== OTOMATİK AÇILIŞ EKRANI (TIKLANINCA DA KAPANIR) ==================== -->
-  <div id="splashScreen" onclick="closeSplash()" title="Geçmek için dokunun" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 select-none cursor-pointer">
-    <div class="animate-crown mb-3">
-      <svg class="w-20 h-20 text-amber-400" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M8 44L12 18L24 30L32 12L40 30L52 18L56 44H8Z" fill="url(#crownGrad)" stroke="#fde68a" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="8" y="46" width="48" height="7" rx="3.5" fill="url(#crownGrad)" stroke="#fde68a" stroke-width="1.5"/>
-        <circle cx="12" cy="15" r="3" fill="#fef3c7"/>
-        <circle cx="32" cy="9" r="3.5" fill="#fef3c7"/>
-        <circle cx="52" cy="15" r="3" fill="#fef3c7"/>
-        <defs>
-          <linearGradient id="crownGrad" x1="8" y1="12" x2="56" y2="53" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#fcd34d"/>
-            <stop offset="0.55" stop-color="#f59e0b"/>
-            <stop offset="1" stop-color="#b45309"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-    <h1 class="animate-splash-text text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
-      Selam Patron
-    </h1>
-    <div class="shimmer-line w-40 h-1 bg-slate-800 rounded-full mt-4"></div>
-  </div>
-
   <!-- ==================== ÜST BAR (HEADER) ==================== -->
   <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/90 backdrop-blur-md">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <button type="button" onclick="replaySplash()" class="flex items-center gap-2.5 group text-left focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center group-hover:bg-amber-500/25 group-active:scale-95 transition">
+      <!-- Sol: Kral Tacı + Selam Patron -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center">
           <svg class="w-5 h-5 text-amber-400" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
             <path d="M8 44L12 18L24 30L32 12L40 30L52 18L56 44H8Z"/>
             <rect x="8" y="46" width="48" height="7" rx="3.5"/>
@@ -212,8 +128,9 @@
           <div class="text-sm sm:text-base font-bold text-amber-300 leading-tight">Selam Patron</div>
           <div class="text-[11px] text-slate-400 leading-tight">Takvim &amp; Çalışan Yönetim Paneli</div>
         </div>
-      </button>
+      </div>
 
+      <!-- Orta: Sekme Geçişleri -->
       <nav class="hidden sm:flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
         <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="calendar" data-active="true" onclick="switchTab('calendar')">Takvim</button>
         <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="employees" data-active="false" onclick="switchTab('employees')">Çalışanlar</button>
@@ -221,18 +138,22 @@
         <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white" data-tab="summary" data-active="false" onclick="switchTab('summary')">Özet</button>
       </nav>
 
+      <!-- Sağ: Hızlı Araçlar -->
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openEmployeeModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold transition shadow-lg shadow-amber-500/20">
+        <button type="button" onclick="openEmployeeModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition active:scale-95 shadow-lg shadow-amber-500/20">
           + Çalışan
         </button>
-        <button type="button" onclick="exportBackupJSON()" title="Yedek İndir (JSON)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-xs font-medium transition">
+        <button type="button" onclick="copyShareLinkForEmployees()" title="Çalışanlarla Paylaş (Link & WhatsApp)" class="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-semibold transition active:scale-95">
+          Paylaş
+        </button>
+        <button type="button" onclick="exportBackupJSON()" title="Yedek İndir (JSON)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition active:scale-95">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
-        <label title="Yedek Yükle (JSON)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+        <label title="Yedek Yükle (JSON)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer active:scale-95">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <input type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)" />
         </label>
-        <button type="button" onclick="openClearAllModal()" title="Tüm Verileri Sil" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 active:scale-95 border border-rose-500/40 text-rose-300 transition">
+        <button type="button" onclick="openClearAllModal()" title="Tüm Verileri Sil" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 transition active:scale-95">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div>
@@ -250,11 +171,12 @@
           <p class="text-[11px] text-slate-400">Hafta sonu (mor) • Resmi/Dini Tatil (kırmızı)</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <select id="calMonthSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400 transition"></select>
-          <select id="calYearSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400 transition"></select>
-          <button type="button" onclick="goToToday()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-medium text-amber-300 transition">Bugün</button>
+          <select id="calMonthSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400"></select>
+          <select id="calYearSelect" onchange="changeCalendarMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400"></select>
+          <button type="button" onclick="goToToday()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition">Bugün</button>
         </div>
       </div>
+
       <div id="calendarList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
     </section>
 
@@ -266,8 +188,8 @@
           <p class="text-[11px] text-slate-400">Her çalışanın hesaplaması diğerlerinden bağımsızdır</p>
         </div>
         <div class="flex items-center gap-2">
-          <input id="empSearchInput" type="text" oninput="renderEmployees()" placeholder="Çalışan ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition w-36 sm:w-44" />
-          <select id="empStatusFilter" onchange="renderEmployees()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400 transition">
+          <input id="empSearchInput" type="text" oninput="renderEmployees()" placeholder="Çalışan ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 w-36 sm:w-44" />
+          <select id="empStatusFilter" onchange="renderEmployees()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
             <option value="all">Tümü</option>
             <option value="Aktif">Aktif</option>
             <option value="İzinde">İzinde</option>
@@ -277,11 +199,13 @@
         </div>
       </div>
 
-      <div id="empSearchBanner" class="hidden px-3 sm:px-4 py-2 bg-amber-500/10 border-b border-amber-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200 transition-all"></div>
+      <!-- Arama sonrası hızlı düzenleme çubuğu -->
+      <div id="empSearchBanner" class="hidden px-3 sm:px-4 py-2 bg-amber-500/10 border-b border-amber-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200"></div>
+
       <div id="employeesList" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-2 gap-3 content-start"></div>
     </section>
 
-    <!-- PANEL 3: ETKİLEŞİMLİ TABLO -->
+    <!-- PANEL 3: ETKİLEŞİMLİ TABLO & HAREKET DÖKÜMÜ -->
     <section id="panelTable" class="app-panel flex-col bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden w-full">
       <div class="p-3 sm:p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900">
         <div>
@@ -289,8 +213,8 @@
           <p class="text-[11px] text-slate-400">Sütun başlıklarına tıklayarak sıralayın, satır içinden hızlı güncelleyin</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="tableSearchInput" type="text" oninput="renderTable()" placeholder="Tabloda ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition w-36 sm:w-44" />
-          <button type="button" onclick="exportAllTableCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">CSV İndir</button>
+          <input id="tableSearchInput" type="text" oninput="renderTable()" placeholder="Tabloda ara..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 w-36 sm:w-44" />
+          <button type="button" onclick="exportAllTableCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">CSV İndir</button>
         </div>
       </div>
 
@@ -298,13 +222,13 @@
         <table class="w-full text-left border-collapse min-w-[780px]">
           <thead>
             <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="px-4 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('name')">Çalışan ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('status')">Durum ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('daysWorked')">Çalışılan Gün ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('hoursWorked')">Toplam Saat ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('leaveUsed')">Kullanılan İzin ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('leaveRemaining')">Kalan İzin ⇅</th>
-              <th class="px-3 py-3 cursor-pointer hover:text-amber-300 transition" onclick="sortTableBy('sickDays')">Raporlu ⇅</th>
+              <th class="px-4 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('name')">Çalışan ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('status')">Durum ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('daysWorked')">Çalışılan Gün ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('hoursWorked')">Toplam Saat ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('leaveUsed')">Kullanılan İzin ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('leaveRemaining')">Kalan İzin ⇅</th>
+              <th class="px-3 py-3 cursor-pointer hover:text-amber-300" onclick="sortTableBy('sickDays')">Raporlu ⇅</th>
               <th class="px-4 py-3 text-right">Hızlı İşlem</th>
             </tr>
           </thead>
@@ -312,9 +236,10 @@
         </table>
       </div>
 
+      <!-- Tüm Hareket / Etkinlik Dökümü -->
       <div class="p-3 sm:p-4 border-t border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm font-bold text-slate-200">Tüm Etkinlik &amp; Hareket Kayıtları</h3>
-        <select id="detailFilterSelect" onchange="renderTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 transition">
+        <select id="detailFilterSelect" onchange="renderTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
           <option value="all">Tüm Türler</option>
           <option value="work">Çalışma / Vardiya</option>
           <option value="leave">İzin</option>
@@ -367,16 +292,16 @@
       <form onsubmit="submitNewEmployee(event)" class="space-y-3">
         <div>
           <label class="block text-xs text-slate-300 mb-1">Ad Soyad</label>
-          <input id="newEmpName" type="text" required placeholder="Örn: Kadir Çetin" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+          <input id="newEmpName" type="text" required placeholder="Örn: Kadir Çetin" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Görev / Pozisyon</label>
-            <input id="newEmpRole" type="text" placeholder="Örn: Teknisyen" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+            <input id="newEmpRole" type="text" placeholder="Örn: Teknisyen" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Durum</label>
-            <select id="newEmpStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition">
+            <select id="newEmpStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
               <option value="Aktif">Aktif</option>
               <option value="İzinde">İzinde</option>
               <option value="Raporlu">Raporlu</option>
@@ -386,11 +311,11 @@
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">Yıllık İzin Hakkı (Gün)</label>
-          <input id="newEmpLeaveAllowance" type="number" min="0" value="14" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+          <input id="newEmpLeaveAllowance" type="number" min="0" value="14" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEmployeeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 transition">Vazgeç</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-xs font-bold text-slate-950 transition">Kaydet</button>
+          <button type="button" onclick="closeEmployeeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Vazgeç</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Kaydet</button>
         </div>
       </form>
     </div>
@@ -410,12 +335,12 @@
         <input type="hidden" id="eventModalDate" />
         <div>
           <label class="block text-xs text-slate-300 mb-1">Başlık</label>
-          <input id="newEventTitle" type="text" required placeholder="Örn: Sabah Vardiyası, Bakım, İzin..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+          <input id="newEventTitle" type="text" required placeholder="Örn: Sabah Vardiyası, Bakım, İzin..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tür</label>
-            <select id="newEventType" onchange="handleEventTypeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition">
+            <select id="newEventType" onchange="handleEventTypeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
               <option value="work">Çalışma / Vardiya</option>
               <option value="leave">İzin</option>
               <option value="sick">Rapor</option>
@@ -424,7 +349,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Süre (Saat)</label>
-            <input id="newEventHours" type="number" min="0" step="0.5" value="8" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+            <input id="newEventHours" type="number" min="0" step="0.5" value="8" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
           </div>
         </div>
         <div>
@@ -432,8 +357,8 @@
           <div id="eventEmpCheckboxes" class="max-h-36 overflow-y-auto custom-scroll space-y-1.5 bg-slate-950 border border-slate-800 rounded-xl p-2.5"></div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 transition">Vazgeç</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-xs font-bold text-slate-950 transition">Ekle</button>
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Vazgeç</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Ekle</button>
         </div>
       </form>
     </div>
@@ -448,9 +373,9 @@
           <p id="reportEmpMeta" class="text-xs text-slate-400"></p>
         </div>
         <div class="no-print flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">Yazdır / PDF</button>
-          <button type="button" id="reportCsvBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 border border-emerald-400/40 text-emerald-300 text-xs font-semibold transition">CSV İndir</button>
-          <button type="button" onclick="closeReportModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm transition">&times;</button>
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-semibold">Yazdır / PDF</button>
+          <button type="button" id="reportCsvBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-semibold">CSV İndir</button>
+          <button type="button" onclick="closeReportModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">&times;</button>
         </div>
       </div>
 
@@ -489,16 +414,16 @@
         <input type="hidden" id="editEmpId" />
         <div>
           <label class="block text-xs text-slate-300 mb-1">Ad Soyad</label>
-          <input id="editEmpName" type="text" required placeholder="Ad Soyad" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+          <input id="editEmpName" type="text" required placeholder="Ad Soyad" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Görev / Pozisyon</label>
-            <input id="editEmpRole" type="text" placeholder="Örn: Teknisyen" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+            <input id="editEmpRole" type="text" placeholder="Örn: Teknisyen" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Durum</label>
-            <select id="editEmpStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition">
+            <select id="editEmpStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
               <option value="Aktif">Aktif</option>
               <option value="İzinde">İzinde</option>
               <option value="Raporlu">Raporlu</option>
@@ -509,7 +434,7 @@
 
         <div>
           <label class="block text-xs text-slate-300 mb-1">Yıllık İzin Hakkı (Gün)</label>
-          <input id="editEmpLeaveAllowance" type="number" min="0" value="14" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" />
+          <input id="editEmpLeaveAllowance" type="number" min="0" value="14" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
         </div>
 
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
@@ -520,33 +445,33 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Ek Gün</label>
-              <input id="editEmpManualDays" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+              <input id="editEmpManualDays" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Ek Saat</label>
-              <input id="editEmpManualHours" type="number" min="0" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+              <input id="editEmpManualHours" type="number" min="0" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Ek İzin (g)</label>
-              <input id="editEmpManualLeave" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+              <input id="editEmpManualLeave" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">Ek Rapor (g)</label>
-              <input id="editEmpManualSick" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+              <input id="editEmpManualSick" type="number" min="0" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
             </div>
           </div>
         </div>
 
         <div>
           <label class="block text-xs text-slate-300 mb-1">Yönetici Notu</label>
-          <textarea id="editEmpNote" rows="3" placeholder="Çalışana özel not..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-none"></textarea>
+          <textarea id="editEmpNote" rows="3" placeholder="Çalışana özel not..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="deleteFromEditModal()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 active:scale-95 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">Çalışanı Sil</button>
+          <button type="button" onclick="deleteFromEditModal()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">Çalışanı Sil</button>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closeEditEmployeeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 transition">Vazgeç</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-xs font-bold text-slate-950 transition">Değişiklikleri Kaydet</button>
+            <button type="button" onclick="closeEditEmployeeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Vazgeç</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">Değişiklikleri Kaydet</button>
           </div>
         </div>
       </form>
@@ -566,17 +491,52 @@
         </div>
       </div>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 transition">İptal</button>
-        <button type="button" id="confirmModalOkBtn" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-xs font-bold text-slate-950 transition">Evet, Eminim</button>
+        <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">İptal</button>
+        <button type="button" id="confirmModalOkBtn" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">Evet, Eminim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ÇALIŞANLARLA PAYLAŞ ==================== -->
+  <div id="shareModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target === this) closeShareModal()">
+    <div class="modal-card w-full max-w-md bg-slate-900 border border-sky-500/40 rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-sky-300">Çalışanlarla Paylaş</h3>
+          <p class="text-[11px] text-slate-400">Bu link sadece görüntüleme (okuma) modunda açılır</p>
+        </div>
+        <button type="button" onclick="closeShareModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-slate-300 mb-1">Güncel Çalışan Linki</label>
+        <textarea id="shareLinkTextarea" rows="3" readonly onclick="this.select()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-[11px] text-sky-200 focus:outline-none focus:border-sky-400 resize-none break-all"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" onclick="copyShareLinkText()" class="w-full px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+          Linki Kopyala
+        </button>
+        <a id="shareWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full px-3 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold text-center transition">
+          WhatsApp'ta Gönder
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <a id="sharePreviewLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-300 hover:underline font-medium">
+          Çalışan ekranını önizle →
+        </a>
+        <button type="button" onclick="closeShareModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Kapat</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== TOAST BİLDİRİMİ ==================== -->
-  <div id="toastBox" class="toast-anim fixed bottom-20 sm:bottom-5 right-4 z-[70] opacity-0 translate-y-2 pointer-events-none px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-xs font-semibold text-amber-200 shadow-xl"></div>
+  <div id="toastBox" class="fixed bottom-20 sm:bottom-5 right-4 z-[70] hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-xs font-semibold text-amber-200 shadow-xl"></div>
 
   <script>
     const STORAGE_KEY = 'patron_takip_v4';
+
     const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     const DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
@@ -588,7 +548,7 @@
       '2026-03-22': 'Ramazan Bayramı 3. Gün',
       '2026-04-23': 'Ulusal Egemenlik ve Çocuk Bayramı',
       '2026-05-01': 'Emek ve Dayanışma Günü',
-      '2026-05-19': "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+      '2026-05-19': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı',
       '2026-05-26': 'Kurban Bayramı Arifesi',
       '2026-05-27': 'Kurban Bayramı 1. Gün',
       '2026-05-28': 'Kurban Bayramı 2. Gün',
@@ -608,7 +568,7 @@
       '2027-05-16': 'Kurban Bayramı 1. Gün',
       '2027-05-17': 'Kurban Bayramı 2. Gün',
       '2027-05-18': 'Kurban Bayramı 3. Gün',
-      '2027-05-19': "Atatürk'ü Anma, Gençlik ve Spor Bayramı / Kurban Bayramı 4. Gün",
+      '2027-05-19': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı / Kurban Bayramı 4. Gün',
       '2027-07-15': 'Demokrasi ve Millî Birlik Günü',
       '2027-08-30': 'Zafer Bayramı',
       '2027-10-29': 'Cumhuriyet Bayramı'
@@ -628,7 +588,11 @@
 
     let pendingConfirmAction = null;
     let pendingCancelAction = null;
-    let state = { employees: [], events: [] };
+
+    let state = {
+      employees: [],
+      events: []
+    };
 
     // ==================== YARDIMCI FONKSİYONLAR ====================
     function formatDate(y, m, d) {
@@ -664,13 +628,9 @@
       const box = document.getElementById('toastBox');
       if (!box) return;
       box.textContent = message;
-      box.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
-      box.classList.add('opacity-100', 'translate-y-0');
+      box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        box.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-        box.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
     }
 
     function saveState() {
@@ -694,25 +654,6 @@
         console.error('Veri yükleme hatası:', err);
         state = { employees: [], events: [] };
       }
-    }
-
-    // ==================== AÇILIŞ EKRANI (ASLA TAKILMAZ) ====================
-    function closeSplash() {
-      const splash = document.getElementById('splashScreen');
-      if (!splash || splash.dataset.closed === '1') return;
-      splash.dataset.closed = '1';
-      splash.classList.add('splash-hide');
-      setTimeout(() => { splash.style.display = 'none'; }, 460);
-    }
-
-    function replaySplash() {
-      const splash = document.getElementById('splashScreen');
-      if (!splash) return;
-      splash.dataset.closed = '0';
-      splash.style.display = 'flex';
-      splash.classList.remove('splash-hide');
-      void splash.offsetWidth;
-      setTimeout(closeSplash, 900);
     }
 
     // ==================== SEKME GEÇİŞİ ====================
@@ -759,7 +700,7 @@
       box.className = `modal-card w-full max-w-sm bg-slate-900 border ${st.border} rounded-2xl p-5 shadow-2xl`;
       iconWrap.className = `w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center ${st.icon}`;
       titleEl.className = `text-base font-bold ${st.title}`;
-      okBtn.className = `px-4 py-2 rounded-xl active:scale-95 text-xs font-bold transition ${st.btn}`;
+      okBtn.className = `px-4 py-2 rounded-xl text-xs font-bold transition ${st.btn}`;
 
       titleEl.textContent = title;
       msgEl.textContent = message;
@@ -782,7 +723,9 @@
       const cancelFn = pendingCancelAction;
       pendingConfirmAction = null;
       pendingCancelAction = null;
-      if (!wasConfirmed && typeof cancelFn === 'function') cancelFn();
+      if (!wasConfirmed && typeof cancelFn === 'function') {
+        cancelFn();
+      }
     }
 
     function executeConfirmAction() {
@@ -794,10 +737,12 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
-      if (typeof confirmFn === 'function') confirmFn();
+      if (typeof confirmFn === 'function') {
+        confirmFn();
+      }
     }
 
-    // ==================== ÇALIŞAN HESAPLAMA ====================
+    // ==================== ÇALIŞAN HESAPLAMA (İZOLASYONLU) ====================
     function getEmployeeStats(emp) {
       const related = state.events.filter(ev => Array.isArray(ev.employeeIds) && ev.employeeIds.includes(emp.id));
       let hoursWorked = Number(emp.manualHours || 0);
@@ -817,20 +762,23 @@
       });
 
       const allowance = Number(emp.leaveAllowance || 14);
+      const leaveRemaining = Math.max(0, allowance - leaveUsed);
+      const leaveExceeded = Math.max(0, leaveUsed - allowance);
+
       return {
         hoursWorked,
         daysWorked,
         leaveUsed,
         leaveAllowance: allowance,
-        leaveRemaining: Math.max(0, allowance - leaveUsed),
-        leaveExceeded: Math.max(0, leaveUsed - allowance),
+        leaveRemaining,
+        leaveExceeded,
         sickDays,
         eventCount: related.length,
         relatedEvents: related.sort((a, b) => a.date.localeCompare(b.date))
       };
     }
 
-    // ==================== TAKVİM ====================
+    // ==================== TAKVİM RENDER ====================
     function initCalendarControls() {
       const monthSel = document.getElementById('calMonthSelect');
       const yearSel = document.getElementById('calYearSelect');
@@ -870,7 +818,7 @@
         const isToday = dateStr === todayStr;
         const dayEvents = state.events.filter(ev => ev.date === dateStr);
 
-        let cardClass = 'bg-slate-950/60 border-slate-800/90 hover:border-slate-700';
+        let cardClass = 'bg-slate-950/60 border-slate-800/90';
         if (holidayName) cardClass = 'bg-rose-950/40 border-rose-500/45';
         else if (isWeekend) cardClass = 'bg-indigo-950/35 border-indigo-500/35';
         if (isToday) cardClass += ' ring-1 ring-amber-400/70';
@@ -890,7 +838,7 @@
             .join(', ');
 
           return `
-            <div class="mt-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start justify-between gap-2 transition hover:border-slate-700">
+            <div class="mt-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'}</span>
@@ -899,13 +847,13 @@
                 </div>
                 ${empNames ? `<div class="text-[10px] text-slate-400 mt-0.5 truncate">Kişiler: ${escapeHtml(empNames)}</div>` : ''}
               </div>
-              <button type="button" onclick="deleteEvent('${ev.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-1 transition" title="Sil">&times;</button>
+              <button type="button" onclick="deleteEvent('${ev.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="Sil">&times;</button>
             </div>
           `;
         }).join('');
 
         html += `
-          <div id="day-${dateStr}" class="rounded-xl border p-2.5 transition-all duration-200 ${cardClass}">
+          <div id="day-${dateStr}" class="rounded-xl border p-2.5 transition ${cardClass}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${holidayName ? 'bg-rose-500/25 text-rose-200' : isWeekend ? 'bg-indigo-500/25 text-indigo-200' : 'bg-slate-800 text-slate-100'}">${d}</div>
@@ -918,16 +866,17 @@
                   </div>
                 </div>
               </div>
-              <button type="button" onclick="openEventModal('${dateStr}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 active:scale-95 text-[11px] font-semibold text-slate-200 transition">+ Ekle</button>
+              <button type="button" onclick="openEventModal('${dateStr}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-semibold text-slate-200 transition">+ Ekle</button>
             </div>
             ${eventsHtml}
           </div>
         `;
       }
+
       container.innerHTML = html;
     }
 
-    // ==================== ÇALIŞANLAR ====================
+    // ==================== ÇALIŞANLAR RENDER ====================
     function clearEmpSearch() {
       const input = document.getElementById('empSearchInput');
       if (input) input.value = '';
@@ -956,8 +905,8 @@
           banner.innerHTML = `
             <span class="truncate">"<strong>${escapeHtml(rawQuery)}</strong>" için ${filtered.length} çalışan bulundu.</span>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${firstEmp ? `<button type="button" onclick="openEditEmployeeModal('${firstEmp.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-[11px] transition">${editLabel}</button>` : ''}
-              <button type="button" onclick="clearEmpSearch()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-[11px] font-semibold transition">Temizle</button>
+              ${firstEmp ? `<button type="button" onclick="openEditEmployeeModal('${firstEmp.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition">${editLabel}</button>` : ''}
+              <button type="button" onclick="clearEmpSearch()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition">Temizle</button>
             </div>
           `;
         } else {
@@ -972,8 +921,8 @@
             <p class="text-sm font-semibold text-slate-300">${query ? 'Aramanızla eşleşen çalışan bulunamadı' : 'Henüz çalışan bulunmuyor'}</p>
             <p class="text-xs text-slate-500 mt-1 mb-3">${query ? 'Farklı bir isim deneyin veya aramayı temizleyin.' : 'Sağ üstteki "+ Çalışan" butonuyla ekleyebilirsiniz.'}</p>
             ${query
-              ? `<button type="button" onclick="clearEmpSearch()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-bold transition">Aramayı Temizle</button>`
-              : `<button type="button" onclick="openEmployeeModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold transition">+ Çalışan Ekle</button>`
+              ? `<button type="button" onclick="clearEmpSearch()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Aramayı Temizle</button>`
+              : `<button type="button" onclick="openEmployeeModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">+ Çalışan Ekle</button>`
             }
           </div>
         `;
@@ -983,22 +932,22 @@
       container.innerHTML = filtered.map(emp => {
         const st = getEmployeeStats(emp);
         return `
-          <article class="emp-card bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+          <article class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0 cursor-pointer group" onclick="openEditEmployeeModal('${emp.id}')" title="Bilgileri düzenlemek için tıklayın">
                 <h3 class="text-sm font-bold text-white group-hover:text-amber-300 transition truncate">${escapeHtml(emp.name)}</h3>
                 <p class="text-[11px] text-slate-400 truncate">${escapeHtml(emp.role || 'Çalışan')}</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <select onchange="updateEmployeeStatus('${emp.id}', this.value, this)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 focus:outline-none transition">
+                <select onchange="updateEmployeeStatus('${emp.id}', this.value, this)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 focus:outline-none">
                   <option value="Aktif" ${emp.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
                   <option value="İzinde" ${emp.status === 'İzinde' ? 'selected' : ''}>İzinde</option>
                   <option value="Raporlu" ${emp.status === 'Raporlu' ? 'selected' : ''}>Raporlu</option>
                   <option value="Vardiya Dışı" ${emp.status === 'Vardiya Dışı' ? 'selected' : ''}>Vardiya Dışı</option>
                 </select>
-                <button type="button" onclick="openEditEmployeeModal('${emp.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 active:scale-95 border border-amber-400/40 text-amber-300 text-[11px] font-semibold transition">Düzenle</button>
-                <button type="button" onclick="openEmployeeReport('${emp.id}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 border border-sky-400/35 text-sky-300 text-[11px] font-semibold transition">Rapor</button>
-                <button type="button" onclick="deleteEmployee('${emp.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 active:scale-95 text-rose-300 text-[11px] font-bold transition" title="Çalışanı Sil">&times;</button>
+                <button type="button" onclick="openEditEmployeeModal('${emp.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-300 text-[11px] font-semibold transition">Düzenle</button>
+                <button type="button" onclick="openEmployeeReport('${emp.id}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-300 text-[11px] font-semibold">Rapor</button>
+                <button type="button" onclick="deleteEmployee('${emp.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold" title="Çalışanı Sil">&times;</button>
               </div>
             </div>
 
@@ -1022,16 +971,16 @@
             </div>
 
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 8, 1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold transition">+1 Gün (8s)</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 4, 0)" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/25 text-emerald-200 text-[11px] font-semibold transition">+4 Saat</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'leave', 0, 1)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/30 text-amber-300 text-[11px] font-semibold transition">+1 İzin</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'sick', 0, 1)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 border border-rose-500/30 text-rose-300 text-[11px] font-semibold transition">+1 Rapor</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 8, 1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">+1 Gün (8s)</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 4, 0)" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-500/25 text-emerald-200 text-[11px] font-semibold">+4 Saat</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'leave', 0, 1)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">+1 İzin</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'sick', 0, 1)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[11px] font-semibold">+1 Rapor</button>
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <textarea id="noteInput-${emp.id}" rows="2" placeholder="Çalışana özel not..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-none">${escapeHtml(emp.note || '')}</textarea>
+              <textarea id="noteInput-${emp.id}" rows="2" placeholder="Çalışana özel not..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none">${escapeHtml(emp.note || '')}</textarea>
               <div class="flex justify-end">
-                <button type="button" onclick="saveEmployeeNoteFromCard('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">Notu Kaydet</button>
+                <button type="button" onclick="saveEmployeeNoteFromCard('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200 transition">Notu Kaydet</button>
               </div>
             </div>
           </article>
@@ -1039,10 +988,13 @@
       }).join('');
     }
 
-    // ==================== TABLO ====================
+    // ==================== TABLO & HAREKET DÖKÜMÜ ====================
     function sortTableBy(key) {
-      if (tableSort.key === key) tableSort.dir = tableSort.dir === 'asc' ? 'desc' : 'asc';
-      else tableSort = { key, dir: 'asc' };
+      if (tableSort.key === key) {
+        tableSort.dir = tableSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        tableSort = { key, dir: 'asc' };
+      }
       renderTable();
     }
 
@@ -1072,7 +1024,7 @@
       } else {
         tbody.innerHTML = rows.map(({ emp, st }) => `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="px-4 py-2.5 font-semibold text-white cursor-pointer hover:text-amber-300 transition" onclick="openEditEmployeeModal('${emp.id}')" title="Bilgileri düzenle">${escapeHtml(emp.name)}<div class="text-[10px] text-slate-400 font-normal">${escapeHtml(emp.role || '')}</div></td>
+            <td class="px-4 py-2.5 font-semibold text-white cursor-pointer hover:text-amber-300" onclick="openEditEmployeeModal('${emp.id}')" title="Bilgileri düzenle">${escapeHtml(emp.name)}<div class="text-[10px] text-slate-400 font-normal">${escapeHtml(emp.role || '')}</div></td>
             <td class="px-3 py-2.5">
               <select onchange="updateEmployeeStatus('${emp.id}', this.value, this)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300">
                 <option value="Aktif" ${emp.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
@@ -1087,11 +1039,11 @@
             <td class="px-3 py-2.5 text-sky-300">${st.leaveRemaining} gün</td>
             <td class="px-3 py-2.5 text-rose-300">${st.sickDays} gün</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
-              <button type="button" onclick="openEditEmployeeModal('${emp.id}')" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-semibold transition">Düzenle</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 8, 1)" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-[10px] font-semibold transition">+8s</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'leave', 0, 1)" class="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 text-[10px] font-semibold transition">+İzin</button>
-              <button type="button" onclick="quickAdjust('${emp.id}', 'sick', 0, 1)" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[10px] font-semibold transition">+Rapor</button>
-              <button type="button" onclick="openEmployeeReport('${emp.id}')" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 text-[10px] font-semibold transition">Rapor</button>
+              <button type="button" onclick="openEditEmployeeModal('${emp.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold">Düzenle</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'work', 8, 1)" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">+8s</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'leave', 0, 1)" class="px-2 py-1 rounded bg-amber-500/15 text-amber-200 text-[10px] font-semibold">+İzin</button>
+              <button type="button" onclick="quickAdjust('${emp.id}', 'sick', 0, 1)" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-semibold">+Rapor</button>
+              <button type="button" onclick="openEmployeeReport('${emp.id}')" class="px-2 py-1 rounded bg-sky-500/20 text-sky-300 text-[10px] font-semibold">Rapor</button>
             </td>
           </tr>
         `).join('');
@@ -1118,7 +1070,7 @@
               <td class="px-3 py-2 text-amber-300">${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'}</td>
               <td class="px-3 py-2 text-emerald-300">${ev.type === 'work' ? `${ev.hours || 0} s` : '—'}</td>
               <td class="px-3 py-2 text-slate-400">${escapeHtml(names)}</td>
-              <td class="px-4 py-2 text-right"><button type="button" onclick="deleteEvent('${ev.id}')" class="text-rose-400 hover:text-rose-300 font-bold transition">&times;</button></td>
+              <td class="px-4 py-2 text-right"><button type="button" onclick="deleteEvent('${ev.id}')" class="text-rose-400 hover:text-rose-300 font-bold">&times;</button></td>
             </tr>
           `;
         }).join('');
@@ -1138,7 +1090,7 @@
         totalLeave += st.leaveUsed;
         totalSick += st.sickDays;
         return `
-          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span class="font-semibold text-white truncate">${escapeHtml(emp.name)}</span>
               <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-amber-300">${escapeHtml(emp.status)}</span>
@@ -1182,18 +1134,16 @@
       renderSummary();
     }
 
-    // ==================== ÇALIŞAN EKLE / DÜZENLE / SİL ====================
+    // ==================== İŞLEM FONKSİYONLARI ====================
     function openEmployeeModal() {
-      const m = document.getElementById('employeeModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('employeeModal').classList.remove('hidden');
+      document.getElementById('employeeModal').classList.add('flex');
       document.getElementById('newEmpName').focus();
     }
 
     function closeEmployeeModal() {
-      const m = document.getElementById('employeeModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      document.getElementById('employeeModal').classList.add('hidden');
+      document.getElementById('employeeModal').classList.remove('flex');
     }
 
     function submitNewEmployee(e) {
@@ -1212,8 +1162,16 @@
         variant: 'amber',
         onConfirm: () => {
           state.employees.push({
-            id: generateId('emp'), name, role, status, leaveAllowance,
-            manualHours: 0, manualDays: 0, manualLeave: 0, manualSick: 0, note: ''
+            id: generateId('emp'),
+            name,
+            role,
+            status,
+            leaveAllowance,
+            manualHours: 0,
+            manualDays: 0,
+            manualLeave: 0,
+            manualSick: 0,
+            note: ''
           });
           sortEmployeesAlpha();
           saveState();
@@ -1226,16 +1184,20 @@
       });
     }
 
+    // ==================== ÇALIŞAN DÜZENLEME MODALI ====================
     function openEditEmployeeModal(empId) {
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
 
       const related = state.events.filter(ev => Array.isArray(ev.employeeIds) && ev.employeeIds.includes(emp.id));
-      let evDays = 0, evHours = 0, evLeave = 0, evSick = 0;
+      let evDays = 0;
+      let evHours = 0;
+      let evLeave = 0;
+      let evSick = 0;
       related.forEach(ev => {
         if (ev.type === 'work') { evDays += 1; evHours += Number(ev.hours || 0); }
-        else if (ev.type === 'leave') evLeave += 1;
-        else if (ev.type === 'sick') evSick += 1;
+        else if (ev.type === 'leave') { evLeave += 1; }
+        else if (ev.type === 'sick') { evSick += 1; }
       });
 
       document.getElementById('editEmpId').value = emp.id;
@@ -1267,6 +1229,7 @@
       const empId = document.getElementById('editEmpId').value;
       const emp = state.employees.find(item => item.id === empId);
       if (!emp) return;
+
       const updatedName = document.getElementById('editEmpName').value.trim();
       if (!updatedName) return;
 
@@ -1300,12 +1263,14 @@
 
     function deleteFromEditModal() {
       const empId = document.getElementById('editEmpId').value;
-      if (empId) deleteEmployee(empId);
+      if (!empId) return;
+      deleteEmployee(empId);
     }
 
     function deleteEmployee(empId) {
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
+
       openConfirmModal({
         title: 'Çalışanı Sil',
         message: `"${emp.name}" adlı çalışanı kalıcı olarak silmek istediğinizden emin misiniz? Diğer çalışanların hesaplamaları etkilenmez.`,
@@ -1317,7 +1282,9 @@
             ...ev,
             employeeIds: (ev.employeeIds || []).filter(id => id !== empId)
           }));
-          if (document.getElementById('editEmpId').value === empId) closeEditEmployeeModal();
+          if (document.getElementById('editEmpId').value === empId) {
+            closeEditEmployeeModal();
+          }
           saveState();
           renderAll();
           showToast(`${emp.name} silindi.`);
@@ -1329,6 +1296,7 @@
       const emp = state.employees.find(e => e.id === empId);
       if (!emp || emp.status === newStatus) return;
       const previousStatus = emp.status;
+
       openConfirmModal({
         title: 'Durum Değişikliği',
         message: `"${emp.name}" adlı çalışanın durumunu "${previousStatus}" yerine "${newStatus}" olarak değiştirmek istediğinizden emin misiniz?`,
@@ -1356,6 +1324,7 @@
         showToast('Not alanında değişiklik yok.');
         return;
       }
+
       openConfirmModal({
         title: 'Notu Kaydet',
         message: `"${emp.name}" adlı çalışanın notunu güncellemek istediğinizden emin misiniz?`,
@@ -1375,6 +1344,7 @@
     function quickAdjust(empId, type, hoursDelta, daysDelta) {
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
+
       let label = '';
       let variant = 'amber';
       if (type === 'work') {
@@ -1382,6 +1352,7 @@
         variant = 'emerald';
       } else if (type === 'leave') {
         label = `+${daysDelta} gün izin`;
+        variant = 'amber';
       } else if (type === 'sick') {
         label = `+${daysDelta} gün rapor`;
         variant = 'danger';
@@ -1426,23 +1397,21 @@
           </label>
         `).join('');
       }
-      const m = document.getElementById('eventModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('eventModal').classList.remove('hidden');
+      document.getElementById('eventModal').classList.add('flex');
       document.getElementById('newEventTitle').focus();
     }
 
     function closeEventModal() {
-      const m = document.getElementById('eventModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      document.getElementById('eventModal').classList.add('hidden');
+      document.getElementById('eventModal').classList.remove('flex');
     }
 
     function handleEventTypeChange() {
       const type = document.getElementById('newEventType').value;
-      const hoursInput = document.getElementById('newEventHours');
-      hoursInput.disabled = type !== 'work';
-      hoursInput.value = type === 'work' ? 8 : 0;
+      document.getElementById('newEventHours').disabled = type !== 'work';
+      if (type !== 'work') document.getElementById('newEventHours').value = 0;
+      else document.getElementById('newEventHours').value = 8;
     }
 
     function submitNewEvent(e) {
@@ -1453,6 +1422,7 @@
       const type = document.getElementById('newEventType').value;
       const hours = type === 'work' ? Number(document.getElementById('newEventHours').value || 0) : 0;
       const employeeIds = Array.from(document.querySelectorAll('#eventEmpCheckboxes input:checked')).map(cb => cb.value);
+
       if (!title || !date) return;
 
       openConfirmModal({
@@ -1476,6 +1446,7 @@
     function deleteEvent(evtId) {
       const ev = state.events.find(item => item.id === evtId);
       if (!ev) return;
+
       openConfirmModal({
         title: 'Etkinliği Sil',
         message: `${ev.date} tarihindeki "${ev.title}" kaydını silmek istediğinizden emin misiniz?`,
@@ -1498,6 +1469,7 @@
 
       document.getElementById('reportEmpName').textContent = `${emp.name} — Çalışan Raporu`;
       document.getElementById('reportEmpMeta').textContent = `${emp.role || 'Çalışan'} • Durum: ${emp.status} • Tarih: ${formatDisplayDate(getTodayStr())}`;
+
       document.getElementById('reportStatsGrid').innerHTML = `
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
           <div class="text-[11px] text-slate-400">Çalışılan Gün / Saat</div>
@@ -1516,6 +1488,7 @@
           <div class="text-base font-bold text-rose-300">${st.sickDays} gün</div>
         </div>
       `;
+
       document.getElementById('reportNoteBox').innerHTML = `<strong>Yönetici Notu:</strong> ${escapeHtml(emp.note || 'Not girilmemiş.')}`;
 
       const tbody = document.getElementById('reportTableBody');
@@ -1533,15 +1506,13 @@
       }
 
       document.getElementById('reportCsvBtn').onclick = () => downloadEmployeeCSV(emp, st);
-      const m = document.getElementById('reportModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('reportModal').classList.remove('hidden');
+      document.getElementById('reportModal').classList.add('flex');
     }
 
     function closeReportModal() {
-      const m = document.getElementById('reportModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      document.getElementById('reportModal').classList.add('hidden');
+      document.getElementById('reportModal').classList.remove('flex');
     }
 
     function triggerDownload(filename, content, mime) {
@@ -1569,7 +1540,9 @@
             '',
             'Tarih;Başlık;Tür;Saat'
           ];
-          st.relatedEvents.forEach(ev => lines.push(`${ev.date};${ev.title};${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'};${ev.hours || 0}`));
+          st.relatedEvents.forEach(ev => {
+            lines.push(`${ev.date};${ev.title};${EVENT_TYPE_LABELS[ev.type] || 'Etkinlik'};${ev.hours || 0}`);
+          });
           const safeName = emp.name.toLowerCase().replace(/[^a-z0-9ğüşıöç]/gi, '_');
           triggerDownload(`rapor_${safeName}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
           showToast('Kişiye özel CSV raporu indirildi.');
@@ -1595,7 +1568,77 @@
       });
     }
 
-    // ==================== YEDEKLEME & TÜMÜNÜ SİL ====================
+    // ==================== PAYLAŞIM, YEDEKLEME & TÜMÜNÜ SİL ====================
+    function buildEmployeeShareUrl() {
+      const nowStr = new Date().toLocaleString('tr-TR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+      const payload = {
+        updatedAt: nowStr,
+        employees: state.employees,
+        events: state.events
+      };
+      const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+      let baseUrl = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$|patron_takip\.html$/i, '');
+      if (baseUrl && !baseUrl.endsWith('/')) baseUrl += '/';
+      return `${baseUrl}calisan.html#veri=${encoded}`;
+    }
+
+    function copyShareLinkForEmployees() {
+      try {
+        const shareUrl = buildEmployeeShareUrl();
+        const modal = document.getElementById('shareModal');
+        const textarea = document.getElementById('shareLinkTextarea');
+        const waLink = document.getElementById('shareWhatsappLink');
+        const previewLink = document.getElementById('sharePreviewLink');
+
+        if (textarea) textarea.value = shareUrl;
+        if (waLink) {
+          const waText = `Güncel çalışan ve takvim listesi (sadece görüntüleme):\n${shareUrl}`;
+          waLink.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+        }
+        if (previewLink) previewLink.href = shareUrl;
+
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        copyShareLinkText(true);
+      } catch (err) {
+        console.error('Paylaşım linki hatası:', err);
+        showToast('Paylaşım linki oluşturulurken bir hata oluştu.');
+      }
+    }
+
+    function copyShareLinkText(silentFallback = false) {
+      const textarea = document.getElementById('shareLinkTextarea');
+      if (!textarea) return;
+      try {
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const copied = document.execCommand('copy');
+        if (copied) {
+          showToast('Link kopyalandı! Çalışanlara gönderebilirsiniz.');
+        } else if (!silentFallback) {
+          showToast('Link seçildi, uzun basıp Kopyala diyebilirsiniz.');
+        }
+      } catch (err) {
+        if (!silentFallback) {
+          showToast('Link seçildi, manuel olarak kopyalayabilirsiniz.');
+        }
+      }
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
     function exportBackupJSON() {
       openConfirmModal({
         title: 'Yedek İndir (JSON)',
@@ -1659,15 +1702,13 @@
     // ==================== BAŞLATMA ====================
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!document.getElementById('confirmModal').classList.contains('hidden')) { closeConfirmModal(false); return; }
-      if (!document.getElementById('reportModal').classList.contains('hidden')) { closeReportModal(); return; }
-      if (!document.getElementById('editEmployeeModal').classList.contains('hidden')) { closeEditEmployeeModal(); return; }
-      if (!document.getElementById('eventModal').classList.contains('hidden')) { closeEventModal(); return; }
-      if (!document.getElementById('employeeModal').classList.contains('hidden')) { closeEmployeeModal(); }
+      if (!document.getElementById('confirmModal').classList.contains('hidden')) return closeConfirmModal(false);
+      if (!document.getElementById('shareModal').classList.contains('hidden')) return closeShareModal();
+      if (!document.getElementById('reportModal').classList.contains('hidden')) return closeReportModal();
+      if (!document.getElementById('editEmployeeModal').classList.contains('hidden')) return closeEditEmployeeModal();
+      if (!document.getElementById('eventModal').classList.contains('hidden')) return closeEventModal();
+      if (!document.getElementById('employeeModal').classList.contains('hidden')) return closeEmployeeModal();
     });
-
-    // Açılış ekranını hemen güvenli bir zamanlayıcıyla kapat
-    setTimeout(closeSplash, 900);
 
     document.addEventListener('DOMContentLoaded', () => {
       try {
@@ -1676,8 +1717,7 @@
         renderAll();
       } catch (err) {
         console.error('Başlatma hatası:', err);
-      } finally {
-        setTimeout(closeSplash, 650);
+        showToast('Uygulama başlatılırken bir hata oluştu.');
       }
     });
   </script>
