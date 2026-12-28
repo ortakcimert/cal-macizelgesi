@@ -1,49 +1,101 @@
-[github_proje_dok_mantasyonu_readme_md.md](https://github.com/user-attachments/files/36936943/github_proje_dok_mantasyonu_readme_md.md)
+[yeni_al_an_kullan_m_rehberi_calisan_readme_md.md](https://github.com/user-attachments/files/36937782/yeni_al_an_kullan_m_rehberi_calisan_readme_md.md)
+# 👋 Hoş Geldiniz — Çalışan Takip Ekranı Kullanım Rehberi
 
-# 👑 Selam Patron — Çalışan & Takvim Takip Paneli
-
-Her telefonda (iOS / Android) ve bilgisayarda kurulum gerektirmeden çalışan, tek dosyalı **çalışan, vardiya, izin, rapor ve takvim takip** web uygulaması.
-
-## ✨ Özellikler
-- **Dikey Takvim:** Hafta sonları ve 2026–2027 Türkiye resmi/dini tatilleri işaretlenmiş, etkinlik eklenebilen akıcı takvim.
-- **Çalışan Yönetimi (A–Z):** Her çalışanın gün, saat, izin ve rapor hesaplamaları diğerlerinden tamamen bağımsızdır.
-- **Arama & Hızlı Düzenleme:** Çalışan aradıktan sonra doğrudan düzenleme penceresinden ad, görev, durum, yıllık izin hakkı, manuel ek değerler ve yönetici notunu güncelleyebilirsiniz.
-- **Onay Mekanizması:** Ekleme, düzenleme, silme, durum değiştirme, not kaydetme, CSV/JSON indirme ve sıfırlama gibi tüm önemli işlemlerde **"Emin misiniz?"** onay penceresi açılır.
-- **Tablo & Raporlama:** Sıralanabilir takip tablosu, kişiye özel yazdırılabilir/PDF rapor ve CSV dışa aktarma.
-- **Yedekleme:** Verilerinizi JSON olarak indirebilir ve başka bir cihaza aktarabilirsiniz.
+Bu rehber, **Çalışan Takip Ekranı** (`calisan.html`) üzerinden kendi vardiya, çalışma saati, izin ve rapor bilgilerinizi nasıl görüntüleyeceğinizi adım adım anlatır.
 
 ---
 
-## 🚀 GitHub Pages ile Yayınlama (Ücretsiz Link Alma)
+## 🔒 Önemli Bilgi: Sadece Görüntüleme Modu
 
-1. GitHub'da yeni bir **Public** repo (depo) oluşturun (örnek: `selam-patron`).
-2. Bu projedeki `index.html` ve `README.md` dosyalarını reponun ana klasörüne yükleyin (`Add file` → `Upload files` → `Commit changes`).
-3. Reponun üst menüsünden **Settings** → sol menüden **Pages** bölümüne girin.
-4. **Build and deployment** altında `Source` kısmını **Deploy from a branch** seçin, `Branch` olarak **main** ve `/ (root)` seçip **Save** butonuna basın.
-5. 1–2 dakika içinde siteniz şu adreste yayına girer:
-   ```text
-   https://KULLANICI_ADINIZ.github.io/selam-patron/
-   ```
+* Bu uygulama **sadece görüntüleme (okuma)** içindir.
+* Ekranda **ekleme, silme veya düzenleme yapamazsınız** — bu sayede kayıtlarınız kazara değişmez.
+* Çalışma saatiniz, izniniz, raporunuz veya görevinizle ilgili bir hata ya da değişiklik talebiniz varsa **doğrudan yöneticinize (patronunuza)** bildirin.
 
 ---
 
-## 📱 Telefonda Uygulama Gibi Kullanma
+## 🚀 İlk Adım: Uygulamayı Nasıl Açacaksınız?
+
+Yöneticinizin kullandığı paylaşım yöntemine göre iki şekilde giriş yapabilirsiniz:
+
+1. **WhatsApp / Mesaj Linki ile:** Yöneticinizin gönderdiği en güncel linke tıklayın. Bilgiler otomatik olarak ekranınıza yüklenir ve telefonunuzun/bilgisayarınızın tarayıcısında kaydedilir.
+2. **Sabit Adres ile:** Yöneticiniz size sabit bir site linki verdiyse (`.../calisan.html`), tarayıcınızdan bu adresi açıp sağ üstteki **`Yenile`** butonuna basarak güncel listeyi görebilirsiniz.
+
+> **💡 Dikkat:** Eğer yöneticiniz güncellemeleri **WhatsApp’tan yeni link atarak** paylaşıyorsa, her zaman **gönderilen en son linki** açın. Eski linkler, gönderildiği tarihteki eski bilgileri gösterir.
+
+---
+
+## 📱 Telefonunuzun Ana Ekranına Ekleme (Uygulama Gibi Kullanın)
+
+Her seferinde link aramamak için sayfayı telefonunuzun ana ekranına ekleyebilirsiniz:
+
+### iPhone (Safari)
+1. Linki **Safari** ile açın.
+2. Alt kısımdaki **Paylaş** (kare içinden yukarı ok) simgesine dokunun.
+3. **"Ana Ekrana Ekle"** seçeneğini seçip sağ üstten **Ekle** deyin.
 
 ### Android (Chrome)
-1. GitHub Pages linkini Chrome'da açın.
-2. Sağ üstteki **⋮** menüsüne dokunun → **Ana ekrana ekle** (veya **Uygulamayı yükle**) seçin.
-
-### iPhone / iPad (Safari)
-1. GitHub Pages linkini Safari'de açın.
-2. Alttaki **Paylaş** ikonuna dokunun → **Ana Ekrana Ekle** seçin.
+1. Linki **Chrome** ile açın.
+2. Sağ üstteki **üç nokta (⋮)** simgesine dokunun.
+3. **"Ana ekrana ekle"** veya **"Uygulamayı yükle"** seçeneğine dokunup onaylayın.
 
 ---
 
-## 💻 Bilgisayarda Çalıştırma
-- GitHub Pages linkinden doğrudan tarayıcıda açabilir **veya** `index.html` dosyasını indirip çift tıklayarak internetsiz de kullanabilirsiniz *(ilk açılışta Tailwind ve yazı tipi CDN'leri için internet gerekebilir).*
+## 🧭 Ekran ve Sekme Rehberi
+
+Bilgisayarda ve tablette üst menüde, telefonda ise ekranın altındaki çubukta **4 sekme** bulunur *(geniş ekranlarda ve telefonu yan çevirdiğinizde Takvim ve Çalışanlar yan yana görünür)*:
+
+### 1. Takvim (Ortak Takvim)
+* Günlük vardiya ve etkinlik programını alt alta görebilirsiniz.
+* **Hafta sonları mor**, **resmi ve dini tatiller kırmızı**, **bugün ise mavi çerçeve ve `BUGÜN` etiketi** ile işaretlenir.
+* Üstteki ay/yıl seçicilerle farklı aylara bakabilir veya **`Bugün`** butonuyla doğrudan bugüne dönebilirsiniz.
+* Kayıt türleri: **Çalışma / Vardiya**, **İzin**, **Rapor**, **Genel Etkinlik**.
+
+### 2. Çalışanlar (Çalışan Durumları A–Z)
+* Tüm ekip alfabetik sırayla kartlar halinde listelenir.
+* Üstteki **`İsim ara...`** kutusuna adınızı yazarak kendi kartınızı hemen bulabilirsiniz.
+* Durum filtresiyle (**`Tümü`**, **`Aktif`**, **`İzinde`**, **`Raporlu`**, **`Vardiya Dışı`**) listeyi süzebilirsiniz.
+* Kartınızda şu bilgileri görebilirsiniz:
+  * **Çalışılan:** Toplam gün ve saat
+  * **İzin:** Kullandığınız izin günü
+  * **Kalan İzin:** Yıllık izninizden kalan gün sayısı
+  * **Raporlu:** Toplam raporlu gün sayısı
+  * **Not:** Yöneticiniz size özel bir not bıraktıysa kartın alt kısmında görünür
+
+### 3. Tablo (Özet Tablo)
+* Tüm ekibin değerlerini tek tabloda karşılaştırmalı olarak görebilirsiniz.
+* Sütun başlıklarına (ör. `Çalışan`, `Toplam Saat`, `Kalan İzin`) tıklayarak sıralamayı değiştirebilirsiniz.
+* **`Tabloda ara...`** kutusuyla isim/görev arayabilirsiniz.
+* Alt kısımdaki **Tüm Etkinlik & Vardiya Kayıtları** tablosunu türe göre filtreleyerek geçmiş/gelecek hareketleri inceleyebilirsiniz.
+
+### 4. Özet
+* Ekip genelindeki **Toplam Çalışan**, **Toplam Çalışma**, **Kullanılan İzin** ve **Raporlu Gün** sayılarını ve tüm çalışanların kısa durum listesini gösterir.
 
 ---
 
-## 🔒 Veri Güvenliği & Cihazlar Arası Aktarım
-- Tüm veriler tarayıcınızın yerel depolamasında (`localStorage`) saklanır; herhangi bir sunucuya gönderilmez.
-- Telefon ve bilgisayar arasında veri taşımak için üst bardaki **Yedek İndir (JSON)** butonunu kullanın ve diğer cihazda **Yedek Yükle (JSON)** ile içe aktarın.
+## 🔄 Bilgileri Güncelleme & Durum Rozetleri
+
+Sağ üstteki renkli rozet, ekrandaki verinin nereden geldiğini gösterir:
+
+| Rozet | Anlamı |
+| :--- | :--- |
+| **`● Çevrim İçi`** | En güncel veriler doğrudan ortak sistemden (`data.json`) yüklendi. |
+| **`● Linkten Yüklendi`** | Yöneticinizin gönderdiği paylaşım linkindeki bilgiler yüklendi. |
+| **`● Kayıtlı Liste`** | İnternet veya ortak dosyaya ulaşılamadığı için cihazınızdaki son kayıtlı liste gösteriliyor. |
+| **`● Veri Bekleniyor`** | Henüz veri yüklenmedi. Yöneticinizin gönderdiği linki açın veya **`Yenile`** butonuna basın. |
+
+Yeni bir güncelleme yayınlandığında sağ üstteki **`Yenile`** butonuna basmanız yeterlidir.
+
+---
+
+## ❓ Sık Karşılaşılan Durumlar
+
+* **Ekranda "Veri Bekleniyor" yazıyor / Liste boş görünüyor:**
+  Yöneticinizin paylaştığı en güncel linkten giriş yapın ve internet bağlantınızı kontrol edip **`Yenile`** butonuna dokunun.
+* **Eski bilgiler görünüyor:**
+  Sabit adres kullanıyorsanız **`Yenile`** butonuna basın. WhatsApp linki kullanıyorsanız mesajlaşma grubundaki **en son atılan linke** tıklayın.
+* **İzin, vardiya veya saat bilgilerimde yanlışlık var:**
+  Uygulama üzerinden değişiklik yapılamaz; doğru bilgiyi ekran görüntüsüyle birlikte yöneticinize iletin.
+
+---
+
+*İyi çalışmalar dileriz!*
