@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Her telefonda ve bilgisayarda çalışan, kurulumsuz çalışan, vardiya, izin ve rapor takip paneli." />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Selam Patron" />
+  <!-- Tarayıcı sekmesi ve telefon ana ekranı için inline SVG ikon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M10 44L14 20L25 31L32 14L39 31L50 20L54 44H10Z' fill='%23f59e0b' stroke='%23fde68a' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='10' y='46' width='44' height='6' rx='3' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <title>Selam Patron — Çalışan &amp; Takvim Takip</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Temel tipografi ve kaydırma düzeni */
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e5e7eb;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hızlı ve pürüzsüz açılış animasyonları */
+    @keyframes crownGlow {
+      0% { transform: scale(0.75) translateY(8px); opacity: 0; filter: drop-shadow(0 0 0px rgba(245, 158, 11, 0)); }
+      100% { transform: scale(1) translateY(0); opacity: 1; filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.65)); }
+    }
+    @keyframes textReveal {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .animate-crown {
+      animation: crownGlow 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-splash-text {
+      animation: textReveal 0.32s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .shimmer-line {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.8), transparent);
+      animation: shimmer 0.7s linear infinite;
+    }
+
+    /* Özel kaydırma çubuğu */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.65); }
+
+    /* Sekme görünürlük kuralları (Tailwind çakışmasız) */
+    .app-panel { display: none; }
+    #appMain[data-active-tab="calendar"] #panelCalendar { display: flex; }
+    #appMain[data-active-tab="employees"] #panelEmployees { display: flex; }
+    #appMain[data-active-tab="table"] #panelTable { display: flex; }
+    #appMain[data-active-tab="summary"] #panelSummary { display: flex; }
+
+    /* Geniş ekran / yan tutuş (landscape) çift panel desteği */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 680px) {
+      #appMain[data-active-tab="calendar"] {
+        display: grid;
+        grid-template-columns: minmax(310px, 38%) 1fr;
+        gap: 1rem;
+      }
+      #appMain[data-active-tab="calendar"] #panelCalendar,
+      #appMain[data-active-tab="calendar"] #panelEmployees {
+        display: flex;
+      }
+      #appMain[data-active-tab="employees"] {
+        display: grid;
+        grid-template-columns: minmax(310px, 38%) 1fr;
+        gap: 1rem;
+      }
+      #appMain[data-active-tab="employees"] #panelCalendar,
+      #appMain[data-active-tab="employees"] #panelEmployees {
+        display: flex;
+      }
+      #bottomNav { display: none !important; }
+    }
+
+    /* Aktif sekme vurgusu */
+    .tab-btn[data-active="true"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    /* Yazdırma / PDF için yalnızca rapor modalını göster */
+    @media print {
+      body * { visibility: hidden !important; }
+      #reportModal, #reportModal * { visibility: visible !important; }
+      #reportModal {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      #reportModalContent {
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- ==================== OTOMATİK AÇILIŞ EKRANI ==================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 select-none">
+    <div class="animate-crown mb-3">
+      <svg class="w-20 h-20 text-amber-400" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M8 44L12 18L24 30L32 12L40 30L52 18L56 44H8Z" fill="url(#crownGrad)" stroke="#fde68a" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="8" y="46" width="48" height="7" rx="3.5" fill="url(#crownGrad)" stroke="#fde68a" stroke-width="1.5"/>
+        <circle cx="12" cy="15" r="3" fill="#fef3c7"/>
+        <circle cx="32" cy="9" r="3.5" fill="#fef3c7"/>
+        <circle cx="52" cy="15" r="3" fill="#fef3c7"/>
+        <defs>
+          <linearGradient id="crownGrad" x1="8" y1="12" x2="56" y2="53" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fcd34d"/>
+            <stop offset="0.55" stop-color="#f59e0b"/>
+            <stop offset="1" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 class="animate-splash-text text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+      Selam Patron
+    </h1>
+    <div class="shimmer-line w-40 h-1 bg-slate-800 rounded-full mt-4"></div>
+  </div>
+
+  <!-- ==================== ÜST BAR (HEADER) ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Sol: Kral Tacı + Selam Patron -->
+      <button type="button" onclick="replaySplash()" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center group-hover:bg-amber-500/25 transition">
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M8 44L12 18L24 30L32 12L40 30L52 18L56 44H8Z"/>
+            <rect x="8" y="46" width="48" height="7" rx="3.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-amber-300 leading-tight">Selam Patron</div>
+          <div class="text-[11px] text-slate-400 leading-tight">Takvim &amp; Çalışan Yönetim Paneli</div>
+        </div>
+      </button>
+
+      <!-- Orta: Sekme Geçişleri -->
+      <nav class="hidden sm:flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition" data-tab="calendar" data-active="true" onclick="switchTab('calendar')">Takvim</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition" data-tab="employees" data-active="false" onclick="switchTab('employees')">Çalışanlar</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-
